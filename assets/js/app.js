@@ -79,6 +79,7 @@
   }
 
   /* ---------- маршрутизація ---------- */
+  var pendingHash = null; // куди повернути після введення імені (наприклад, перехід за QR-кодом)
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
   function route() {
     var h = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -90,7 +91,7 @@
     var r = route();
     updateChip();
     window.scrollTo(0, 0);
-    if (!state.name && r.length) return go("#/");
+    if (!state.name && r.length) { pendingHash = location.hash; return go("#/"); }
     if (!r.length) return renderWelcome();
     if (r[0] === "models") return renderModels();
     if (r[0] === "m" && r[1]) {
@@ -138,7 +139,8 @@
       var v = document.getElementById("nameInput").value.trim();
       if (!v) { document.getElementById("nameError").hidden = false; return; }
       state.name = v; storeSet(NAME_KEY, v);
-      go("#/models");
+      var target = pendingHash || "#/models"; pendingHash = null;
+      go(target);
     });
     if (!state.name) document.getElementById("nameInput").focus();
   }
